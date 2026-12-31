@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phishing Email Security System</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23ffc800'/%3E%3Cpath d='M18 5v14a6 6 0 0 1-12 0v-3l4 4' fill='none' stroke='%2310243e' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="masthead">
+  <div class="wrap">
+    <div class="title">
+      <h1>Phishing Email Security System</h1>
+      <p>Check the wording, the links and the sender before you trust an email.</p>
+    </div>
+    <button id="theme" class="quiet" type="button">Dark mode</button>
+    <nav aria-label="Sections">
+      <a href="#check">Check an email</a>
+      <a href="#quiz">Spot the phish</a>
+      <a href="#model">Inside the model</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+<!-- 1. Check an email -->
+<section id="view-check" class="desk">
+  <div>
+    <div class="bar"><span>Try one:</span><span id="samples"></span></div>
+    <form class="letter" id="form">
+      <div class="head">
+        <div class="fields">
+          <label for="sender">From</label><input id="sender" maxlength="320" autocomplete="off" placeholder="Name &lt;address&gt; (optional)">
+          <label for="subject">Subject</label><input id="subject" maxlength="300" autocomplete="off">
+        </div>
+        <svg class="postage" viewBox="0 0 92 108" aria-hidden="true"><use href="#stamp-art"/></svg>
+      </div>
+      <p id="extras" hidden></p>
+      <label for="body" class="sr">Message</label>
+      <textarea id="body" placeholder="Paste the message here, or drop a saved .eml file anywhere on this letter."></textarea>
+      <div id="reading" tabindex="0" role="region" aria-label="Message with the clues marked" hidden></div>
+      <p id="problem" role="alert"></p>
+      <div class="actions">
+        <button class="main" id="check">Check email</button>
+        <button id="edit" type="button" hidden>Edit</button>
+        <button id="open" type="button">Open .eml file</button>
+        <button id="clear" type="button">Clear</button>
+        <input id="file" type="file" accept=".eml,message/rfc822" hidden>
+      </div>
+      <div class="ink" id="ink" aria-hidden="true" hidden></div>
+    </form>
+    <p class="fine">Your email is not saved. In Gmail, open the message menu and choose "Download message" to get an .eml file.</p>
+    <div id="past" hidden><h3>Checked in this tab</h3><ul id="past-list"></ul></div>
+  </div>
+
+  <aside class="slip" id="slip">
+    <div id="slip-empty">
+      <h2>Inspection slip</h2>
+      <p>Four things get checked:</p>
+      <dl>
+        <dt>Wording</dt><dd>A trained model compares it with thousands of real and phishing emails.</dd>
+        <dt>Links</dt><dd>Disguised, shortened and look-alike addresses. No link is ever opened.</dd>
+        <dt>Sender</dt><dd>Whether the name matches the address behind it.</dd>
+        <dt>Attachments</dt><dd>File types that can harm your computer. Needs an .eml file.</dd>
+      </dl>
+    </div>
+    <div id="slip-full" hidden>
+      <div class="verdict"><h2 id="verdict" tabindex="-1"></h2><p id="advice"></p></div>
+      <div id="wording">
+        <h3>Wording</h3>
+        <div class="scale" id="scale" role="img"><i id="needle"></i></div>
+        <div class="ends"><span>Legitimate</span><span>Hard to tell</span><span>Phishing</span></div>
+        <details open><summary>Words that moved the needle</summary><div id="clues"></div></details>
+      </div>
+      <div id="checks"></div>
+      <button id="copy" type="button">Copy report</button>
+    </div>
+  </aside>
+</section>
+
+<!-- 2. Quiz -->
+<section id="view-quiz" class="quiz" hidden>
+  <div class="bar score"><span id="progress"></span><span>You <b id="you">0</b></span><span>Model <b id="them">0</b></span></div>
+  <div class="letter" id="card">
+    <div class="head">
+      <div class="fields static"><span>From</span><b id="q-sender"></b><span>Subject</span><b id="q-subject"></b></div>
+      <svg class="postage" viewBox="0 0 92 108" aria-hidden="true"><use href="#stamp-art"/></svg>
+    </div>
+    <div id="q-body"></div>
+    <div class="ink" id="q-ink" aria-hidden="true" hidden></div>
+  </div>
+  <div class="guess" id="guess">
+    <button type="button" class="bad" data-guess="phishing">Phishing</button>
+    <button type="button" class="good" data-guess="legitimate">Legitimate</button>
+  </div>
+  <div class="reveal" id="reveal" hidden>
+    <h2 id="q-result" tabindex="-1"></h2><p id="q-tell"></p><p id="q-model"></p>
+    <button class="main" type="button" id="next">Next email</button>
+  </div>
+  <p class="fine">The companies are invented, so every address ends in .example.</p>
+</section>
+
+<!-- 3. Model -->
+<section id="view-model" class="about" hidden>
+  <div class="finding">
+    <h2>99% on familiar email, 18% on phishing it had never met</h2>
+    <p>The model made 13 mistakes on 2,136 test emails. Those emails came from the same collections it learned from. When a whole phishing collection was hidden during training, it caught only 17.9% of it on average. A new kind of scam can get through.</p>
+  </div>
+  <div>
+    <h3>Four models, tested the same way</h3>
+    <div class="scroll"><table>
+      <thead><tr><th scope="col">Model</th><th scope="col">Test score (F1)</th><th scope="col">Unseen legitimate accepted</th><th scope="col">Unseen phishing caught</th></tr></thead>
+      <tbody>
+        <tr class="chosen"><th scope="row">Linear SVM (used here)</th><td>99.3%</td><td>96.1%</td><td><i style="--v:17.9"></i>17.9%</td></tr>
+        <tr><th scope="row">Logistic Regression</th><td>99.2%</td><td>96.8%</td><td><i style="--v:15.6"></i>15.6%</td></tr>
+        <tr><th scope="row">Naive Bayes</th><td>98.6%</td><td>97.8%</td><td><i style="--v:4.6"></i>4.6%</td></tr>
+        <tr><th scope="row">Random Forest</th><td>98.7%</td><td>95.0%</td><td><i style="--v:2.9"></i>2.9%</td></tr>
+      </tbody></table></div>
+    <p class="fine">"Unseen" means the whole collection was hidden during training. Bars run from 0 to 100%.</p>
+  </div>
+  <div class="two">
+    <div><h3>How an email is judged</h3>
+      <ol>
+        <li><b>Clean the text.</b> HTML, capitals and numbers are tidied up. Website names stay.</li>
+        <li><b>Weigh the words.</b> TF-IDF gives rare, telling words and word pairs more weight.</li>
+        <li><b>Pick a side.</b> A Linear SVM adds the weights and lands on one side of a line. Close to the line, this page says "Hard to tell".</li>
+      </ol></div>
+    <div><h3>What it can't do</h3>
+      <ul>
+        <li>Read Urdu or Roman Urdu reliably. It learned from English email.</li>
+        <li>Spot every modern scam. Its training emails are old and public.</li>
+        <li>Avoid all false alarms. It wrongly flagged 2.6% of 3,219 legitimate emails from another collection.</li>
+        <li>Learn from the link and sender checks. Those are separate, simple rules.</li>
+      </ul></div>
+  </div>
+</section>
+</main>
+
+<footer class="wrap"><b>Group # 11</b>
+  <ul><li>Rai Dur e Zainab</li><li>Rabiha Bashir</li><li>Ahmad Hassan</li><li>Sameer</li></ul>
+</footer>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <mask id="perf"><rect width="92" height="108" fill="#fff"/>
+    <g fill="none" stroke="#000" stroke-width="7" stroke-linecap="round" stroke-dasharray="0 11.5"><path d="M0 0H92M0 108H92"/><path d="M0 0V108M92 0V108" stroke-dasharray="0 12"/></g></mask>
+  <g id="stamp-art">
+    <rect width="92" height="108" fill="#ffc800" mask="url(#perf)"/>
+    <rect x="10" y="10" width="72" height="88" fill="#10243e"/>
+    <path d="M10 70q9-7 18 0t18 0 18 0 18 0V98H10z" fill="#2f6f9f"/>
+    <path d="M58 10v44a13 13 0 0 1-26 0v-5l8 7" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <g transform="translate(24 74)"><path d="M0 9Q14-5 30 7L42 0V18L30 11Q14 23 0 9z" fill="#ffc800"/><circle cx="9" cy="8" r="2" fill="#10243e"/></g>
+  </g></defs></svg>
+<script src="/static/emails.js"></script>
+<script src="/static/app.js"></script>
+</body></html>

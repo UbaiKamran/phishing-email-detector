@@ -1,5 +1,7 @@
 # Phishing Email Security System (Group # 11)
 
+**Live demo: https://mailphish.vercel.app**
+
 A machine learning web app that reads an email's subject and body and tells you whether it
 looks like **phishing** or **legitimate**. It shows the words that led to that answer and how
 strongly the wording leans that way. It also checks the links, sender and attachments with
